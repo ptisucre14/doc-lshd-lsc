@@ -93,7 +93,7 @@ h1 {
 }
 
 .content {
-  padding: 12px 60px 28px 60px;
+  padding: 12px 60px 10px 60px;
   text-align: left;
   display: flex;
   flex-direction: column;
@@ -102,7 +102,7 @@ h1 {
 }
 
 .content-top {
-  padding: 12px 60px 28px 60px;
+  padding: 12px 60px 10px 60px;
   text-align: left;
   display: flex;
   flex-direction: column;
@@ -186,7 +186,7 @@ ENCARTS AVEC TITRE GRIS
 
 .gps-container img {
   max-width: 100%;
-  max-height: 235px;
+  max-height: 215px;
   border: 1px solid #000;
   object-fit: contain;
   display: none;
@@ -259,15 +259,15 @@ PAGE 3 : CONCLUSION CENTRÉE & PIED DE PAGE
 ============================= */
 .page3-center {
   margin: auto 0;
-  padding: 10px 0;
+  padding: 8px 0;
 }
 
 .page3-center .section-box {
-  margin-bottom: 24px;
+  margin-bottom: 22px;
 }
 
 .page3-center .conclusion-text {
-  padding: 18px 22px;
+  padding: 16px 22px;
 }
 
 .conclusion-text p {
@@ -287,7 +287,7 @@ PAGE 3 : CONCLUSION CENTRÉE & PIED DE PAGE
 .footer-legal-box {
   text-align: center;
   border: 1px solid black;
-  padding: 12px 16px;
+  padding: 11px 16px;
   font-family: Consolas, monospace;
   font-size: 12px;
   line-height: 1.45;
@@ -296,18 +296,18 @@ PAGE 3 : CONCLUSION CENTRÉE & PIED DE PAGE
 }
 
 .bas-de-page {
-  margin-top: 10px;
+  margin-top: 6px;
 }
 
 .bas-de-page hr {
   border: none;
   border-top: 1px solid #888;
-  margin: 12px 0;
+  margin: 10px 0;
 }
 
 .bas-de-page p {
   font-size: 14.5px;
-  margin: 8px 0;
+  margin: 6px 0;
 }
 
 .signature-block {
@@ -315,7 +315,7 @@ PAGE 3 : CONCLUSION CENTRÉE & PIED DE PAGE
   flex-direction: column;
   align-items: flex-end;
   text-align: right;
-  margin-top: 8px;
+  margin-top: 6px;
 }
 
 .signataire p {
@@ -325,17 +325,17 @@ PAGE 3 : CONCLUSION CENTRÉE & PIED DE PAGE
 
 .signature-box {
   position: relative;
-  margin-top: 5px;
+  margin-top: 4px;
   display: flex;
   justify-content: center;
   align-items: center;
   width: 250px;
-  height: 110px;
+  height: 100px;
 }
 
 .logo-cachet {
   position: absolute;
-  width: 125px;
+  width: 118px;
   opacity: 0.15;
   z-index: 1;
 }
@@ -344,10 +344,29 @@ PAGE 3 : CONCLUSION CENTRÉE & PIED DE PAGE
   position: relative;
   z-index: 2;
   font-family: 'Great Vibes', cursive;
-  font-size: 52px;
+  font-size: 50px;
   transform: rotate(-6deg);
   white-space: nowrap;
   color: #000;
+}
+
+/* =============================
+PIED DE PAGE PAGINATION (1/3, 2/3, 3/3)
+============================= */
+.page-footer {
+  padding: 4px 60px 14px 60px;
+  font-family: "Times New Roman", Times, serif;
+  font-size: 12.5px;
+  color: #333;
+}
+
+.page-footer-inner {
+  width: 100%;
+  border-top: 1px solid #999;
+  padding-top: 5px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
 
 /* =============================
@@ -637,6 +656,13 @@ PAGE 1 : IDENTIFICATION
       </div>
     </div>
   </div>
+
+  <div class="page-footer">
+    <div class="page-footer-inner">
+      <span>Rapport d’autopsie<span class="footer-defunt-wrapper" style="display: none;"> — <span class="doc_footerDefunt bold"></span></span></span>
+      <span class="bold">Page 1/3</span>
+    </div>
+  </div>
 </div>
 
 <!-- =========================================================
@@ -693,6 +719,13 @@ PAGE 2 : SAISIE & EXAMEN DU CORPS
     </div>
 
   </div>
+
+  <div class="page-footer">
+    <div class="page-footer-inner">
+      <span>Rapport d’autopsie<span class="footer-defunt-wrapper" style="display: none;"> — <span class="doc_footerDefunt bold"></span></span></span>
+      <span class="bold">Page 2/3</span>
+    </div>
+  </div>
 </div>
 
 <!-- =========================================================
@@ -742,6 +775,13 @@ PAGE 3 : CONCLUSION CENTRÉE & SIGNATURE (PIED DE PAGE INTACT)
       </div>
     </div>
 
+  </div>
+
+  <div class="page-footer">
+    <div class="page-footer-inner">
+      <span>Rapport d’autopsie<span class="footer-defunt-wrapper" style="display: none;"> — <span class="doc_footerDefunt bold"></span></span></span>
+      <span class="bold">Page 3/3</span>
+    </div>
   </div>
 </div>
 
@@ -810,10 +850,21 @@ function updatePreview() {
   document.getElementById("doc_nomDemandeur").innerText = document.getElementById("nomDemandeur").value;
   document.getElementById("doc_statutDemandeur").innerText = document.getElementById("statutDemandeur").value;
 
-  document.getElementById("doc_nomDefunt").innerText = document.getElementById("nomDefunt").value;
-  document.getElementById("doc_prenomDefunt").innerText = document.getElementById("prenomDefunt").value;
+  const nomDefunt = document.getElementById("nomDefunt").value.trim();
+  const prenomDefunt = document.getElementById("prenomDefunt").value.trim();
+  document.getElementById("doc_nomDefunt").innerText = nomDefunt;
+  document.getElementById("doc_prenomDefunt").innerText = prenomDefunt;
   document.getElementById("doc_sexeDefunt").innerText = document.getElementById("sexeDefunt").value;
   document.getElementById("doc_dateNaissance").innerText = document.getElementById("dateNaissance").value;
+
+  // Pied de page récurrent (Rapport d'autopsie — NOM Prénom + Page X/3)
+  const fullDefunt = [nomDefunt.toUpperCase(), prenomDefunt].filter(Boolean).join(" ");
+  document.querySelectorAll(".doc_footerDefunt").forEach(el => {
+    el.innerText = fullDefunt;
+  });
+  document.querySelectorAll(".footer-defunt-wrapper").forEach(el => {
+    el.style.display = fullDefunt ? "inline" : "none";
+  });
 
   const dateHeureDeces = document.getElementById("dateHeureDeces").value;
   document.getElementById("doc_dateHeureDeces").innerText = dateHeureDeces;
