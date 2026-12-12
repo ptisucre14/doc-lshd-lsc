@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Générateur LSHD - Rapport d'Autopsie (3 Pages)</title>
+
+<!-- Police signature manuscrite -->
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
+<!-- Librairie capture écran -->
+<script src="https://cdn.jsdelivr.net/npm/html2canvas"></script>
+
+<style>
+/* =============================
+STYLE GLOBAL PAGE
+============================= */
+body {
+  font-family: Arial, sans-serif;
+  background: #ddd;
+  text-align: center;
+  margin: 20px;
+}
+
+.page-title {
+  text-align: center;
+  margin: 0 auto 20px auto;
+  border: 1px solid black;
+  padding: 8px 14px;
+  font-family: Consolas, monospace;
+  font-size: 14px;
+  font-weight: normal;
+  width: fit-content;
+  background: #f9f9f9;
+}
+
+.page-indicator {
+  font-family: Consolas, monospace;
+  font-size: 13px;
+  font-weight: bold;
+  color: #333;
+  margin: 25px auto 6px auto;
+}
+
+/* =============================
+FORMAT DOCUMENT A4 (3 PAGES)
+============================= */
+.doc-page {
+  width: 794px;
+  height: 1123px;
+  margin: 0 auto 30px auto;
+  background: #f4efe7;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* Filigrane Logo Coroner sur chaque page */
+.doc-page::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 80%;
+  height: 80%;
+  background: url('Logo coroner.png') no-repeat center;
+  background-size: contain;
+  transform: translate(-50%, -50%);
+  opacity: 0.08;
+  pointer-events: none;
+}
+
+/* =============================
+BANNIERE HAUT DE PAGE
+============================= */
+.header img {
+  width: auto;
+  max-width: 100%;
+  display: block;
+  margin: 15px 0 0 0;
+}
+
+/* =============================
+TITRES & CONTENU GENERAL
+============================= */
+h1 {
+  text-align: center;
+  margin: 12px 0 18px 0;
+  font-weight: bold;
+  font-family: "Times New Roman", Times, serif;
+  text-decoration: underline;
+  font-size: 24px;
+}
+
+.content {
+  padding: 12px 60px 28px 60px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  flex: 1;
+}
+
+.content-top {
+  padding: 12px 60px 28px 60px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.bold { font-weight: bold; }
+
+/* =============================
+ENCARTS SIMPLES PAGE 1 (MEDECIN & DEMANDEUR)
+============================= */
+.simple-box {
+  border: 2px solid #000;
+  padding: 10px 18px;
+  margin-bottom: 14px;
+  background-color: transparent;
+}
+
+.simple-box ul {
+  margin: 0;
+  padding-left: 18px;
+  list-style-type: "-  ";
+}
+
+.simple-box li {
+  margin: 5px 0;
+  font-size: 14.5px;
+  line-height: 1.4;
+}
+
+/* =============================
+ENCARTS AVEC TITRE GRIS
+============================= */
+.section-box {
+  border: 2px solid #000;
+  margin-bottom: 14px;
+  background-color: transparent;
+}
+
+.section-header {
+  background-color: #a6a6a6;
+  color: #000;
+  font-weight: bold;
+  text-align: center;
+  padding: 7px;
+  font-size: 15px;
+  border-bottom: 2px solid #000;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.section-body {
+  padding: 12px 18px;
+  color: #000;
+  text-align: left;
+  background-color: transparent;
+}
+
+.section-body p {
+  margin: 6px 0;
+  font-size: 14.5px;
+  line-height: 1.45;
+}
+
+.section-body ul.defunt-list {
+  margin: 0;
+  padding-left: 22px;
+}
+
+.section-body ul.defunt-list li {
+  margin: 6px 0;
+  font-size: 14.5px;
+  line-height: 1.4;
+}
+
+/* Image GPS Lieu du décès (Page 1) */
+.gps-container {
+  margin-top: 10px;
+  text-align: center;
+}
+
+.gps-container img {
+  max-width: 100%;
+  max-height: 235px;
+  border: 1px solid #000;
+  object-fit: contain;
+  display: none;
+  margin: 0 auto;
+}
+
+/* =============================
+PAGE 2 : SAISIE & EXAMEN DU CORPS
+============================= */
+.saisie-subtitle {
+  text-decoration: underline;
+  font-weight: bold;
+  margin: 0 0 8px 20px !important;
+}
+
+.saisie-list {
+  margin: 0 0 12px 20px;
+  padding-left: 22px;
+  font-size: 14.5px;
+  line-height: 1.45;
+}
+
+.saisie-list li {
+  margin: 3px 0;
+}
+
+.examen-item {
+  margin-bottom: 12px;
+}
+
+.examen-item:last-child {
+  margin-bottom: 0;
+}
+
+.examen-title {
+  font-weight: bold;
+  font-size: 14.5px;
+  margin-bottom: 4px;
+}
+
+.examen-title span.roman {
+  display: inline-block;
+  width: 28px;
+}
+
+.examen-title span.underline-label {
+  text-decoration: underline;
+}
+
+.examen-text {
+  margin: 0 0 0 28px;
+  font-size: 14px;
+  line-height: 1.42;
+  white-space: pre-line;
+}
+
+.toxico-results {
+  margin: 6px 0 0 28px;
+  padding-left: 18px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.toxico-results li {
+  margin: 3px 0;
+}
+
+/* =============================
+PAGE 3 : CONCLUSION CENTRÉE & PIED DE PAGE
+============================= */
+.page3-center {
+  margin: auto 0;
+  padding: 10px 0;
+}
+
+.page3-center .section-box {
+  margin-bottom: 24px;
+}
+
+.page3-center .conclusion-text {
+  padding: 18px 22px;
+}
+
+.conclusion-text p {
+  margin: 8px 0;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.conclusion-text p + p {
+  margin-top: 16px;
+}
+
+.page3-center .footer {
+  margin-top: 0;
+}
+
+.footer-legal-box {
+  text-align: center;
+  border: 1px solid black;
+  padding: 12px 16px;
+  font-family: Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.45;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.bas-de-page {
+  margin-top: 10px;
+}
+
+.bas-de-page hr {
+  border: none;
+  border-top: 1px solid #888;
+  margin: 12px 0;
+}
+
+.bas-de-page p {
+  font-size: 14.5px;
+  margin: 8px 0;
+}
+
+.signature-block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+  margin-top: 8px;
+}
+
+.signataire p {
+  margin: 3px 0;
+  font-size: 15px;
+}
+
+.signature-box {
+  position: relative;
+  margin-top: 5px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 250px;
+  height: 110px;
+}
+
+.logo-cachet {
+  position: absolute;
+  width: 125px;
+  opacity: 0.15;
+  z-index: 1;
+}
+
+.signature-hand {
+  position: relative;
+  z-index: 2;
+  font-family: 'Great Vibes', cursive;
+  font-size: 52px;
+  transform: rotate(-6deg);
+  white-space: nowrap;
+  color: #000;
+}
+
+/* =============================
+FORMULAIRE UTILISATEUR
+============================= */
+.form-container {
+  max-width: 720px;
+  margin: 0 auto 20px auto;
+  background: #ececec;
+  padding: 16px 20px;
+  border-radius: 8px;
+  border: 1px solid #bbb;
+  text-align: left;
+}
+
+.form-section-title {
+  font-weight: bold;
+  font-size: 13.5px;
+  color: #222;
+  margin: 14px 0 6px 0;
+  padding-bottom: 3px;
+  border-bottom: 1px solid #bbb;
+  text-transform: uppercase;
+}
+
+.form-section-title:first-child {
+  margin-top: 0;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.form-grid .full {
+  grid-column: 1 / -1;
+}
+
+.form-grid input,
+.form-grid select,
+.form-grid textarea {
+  width: 100%;
+  padding: 8px;
+  box-sizing: border-box;
+  font-family: Arial, sans-serif;
+  font-size: 13.5px;
+  background-color: #fff;
+  border: 1px solid #aaa;
+  border-radius: 4px;
+}
+
+.form-grid textarea {
+  resize: vertical;
+  min-height: 62px;
+}
+
+.file-input-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #fff;
+  padding: 6px 10px;
+  border: 1px solid #aaa;
+  border-radius: 4px;
+  font-size: 13px;
+}
+
+.file-input-wrapper input[type="file"] {
+  border: none;
+  padding: 0;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.button-group {
+  margin-top: 16px;
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+button {
+  padding: 10px 18px;
+  cursor: pointer;
+  font-weight: bold;
+  border-radius: 6px;
+  border: 1px solid #999;
+  background: #fff;
+  transition: 0.2s;
+}
+
+button:hover {
+  background: #e2e2e2;
+}
+
+.urls-wrapper {
+  max-width: 720px;
+  margin: 14px auto 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.url-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.url-box span {
+  font-size: 13px;
+  font-weight: bold;
+  width: 65px;
+  text-align: left;
+}
+
+.url-box input {
+  flex: 1;
+  padding: 7px 8px;
+  font-family: Arial, sans-serif;
+  font-size: 13px;
+  border-radius: 4px;
+  border: 1px solid #aaa;
+  background: #fff;
+}
+</style>
+</head>
+
+<body>
+
+<h2 class="page-title">Générateur Document LSHD — Rapport d'Autopsie (3 Pages)</h2>
+
+<!-- =============================
+FORMULAIRE UTILISATEUR
+============================= -->
+<div class="form-container">
+
+  <div class="form-section-title">Page 1 — Médecin en charge & Demandeur</div>
+  <div class="form-grid">
+    <input id="medecinCharge" placeholder="Nom du médecin en charge (ex: Otis Benson)" oninput="updatePreview()">
+    <input id="telMedecin" placeholder="Téléphone du médecin (ex: 41-330508)" oninput="updatePreview()">
+    <input id="nomDemandeur" placeholder="Nom du demandeur" oninput="updatePreview()">
+    <select id="statutDemandeur" onchange="updatePreview()">
+      <option value="" disabled selected>Statut du demandeur</option>
+      <option value="L'ayant droit ( LSPD / DOJ )">L'ayant droit ( LSPD / DOJ )</option>
+      <option value="L'ayant droit ( Famille / Proche )">L'ayant droit ( Famille / Proche )</option>
+      <option value="Représentant légal / Tuteur">Représentant légal / Tuteur</option>
+      <option value="Autorité judiciaire / Procureur">Autorité judiciaire / Procureur</option>
+      <option value="Réquisition LSPD / BCSO">Réquisition LSPD / BCSO</option>
+    </select>
+  </div>
+
+  <div class="form-section-title">Page 1 — Identification du Défunt</div>
+  <div class="form-grid">
+    <input id="nomDefunt" placeholder="Nom du défunt" oninput="updatePreview()">
+    <input id="prenomDefunt" placeholder="Prénom du défunt" oninput="updatePreview()">
+    <select id="sexeDefunt" onchange="updatePreview()">
+      <option value="" disabled selected>Sexe du défunt</option>
+      <option value="Masculin">Masculin</option>
+      <option value="Féminin">Féminin</option>
+      <option value="Autre">Autre</option>
+    </select>
+    <input id="dateNaissance" placeholder="Date de naissance (ex: 18 novembre 1995)" oninput="updatePreview()">
+    <input id="dateHeureDeces" placeholder="Date et heure du décès (ex: 12/12/2026 00:45)" oninput="updatePreview()">
+    <input id="dateHeureAutopsie" placeholder="Date et heure de l'autopsie (ex: 12/12/2026 02:15)" oninput="updatePreview()">
+    <input id="medecinDeces" placeholder="Médecin qui a prononcé le décès" oninput="updatePreview()">
+    <input id="lieuDeces" placeholder="Lieu du décès (Adresse exacte)" oninput="updatePreview()">
+    <div class="file-input-wrapper full">
+      <label for="gpsImageInput"><strong>Photo GPS lieu du décès (PNG/JPG) :</strong></label>
+      <input type="file" id="gpsImageInput" accept="image/*" onchange="loadGpsImage(event)">
+      <button type="button" onclick="clearGpsImage()" style="padding: 4px 10px; font-size: 12px;">Retirer</button>
+    </div>
+  </div>
+
+  <div class="form-section-title">Page 2 — Saisie</div>
+  <div class="form-grid">
+    <textarea id="objetsSaisis" class="full" placeholder="Objets saisis (1 objet par ligne, ex:&#10;Téléphone&#10;Batte de Baseball)" oninput="updatePreview()"></textarea>
+    <select id="typeSaisie" onchange="toggleSaisie()">
+      <option value="medecin">Saisie effectuée par un médecin / coroner</option>
+      <option value="police">Pris en charge directement par les agents du LSPD</option>
+    </select>
+    <input id="nomSaisieMedecin" placeholder="Nom du médecin ayant saisi les objets" oninput="updatePreview()">
+  </div>
+
+  <div class="form-section-title">Page 2 — Rapport d'Autopsie / Examen du Corps</div>
+  <div class="form-grid">
+    <textarea id="circonstances" class="full" placeholder="I. Circonstances du décès..." oninput="updatePreview()"></textarea>
+    <textarea id="constatation" class="full" placeholder="II. Constatation à l'examen du corps..." oninput="updatePreview()"></textarea>
+    <textarea id="analyses" class="full" placeholder="III. Analyses & Prélèvements (balistique, prélèvements effectués...)" oninput="updatePreview()"></textarea>
+
+    <select id="drogueStatut" onchange="toggleToxico()">
+      <option value="Négatif" selected>Drogue : Négatif</option>
+      <option value="Positif">Drogue : Positif</option>
+    </select>
+    <input id="drogueDetail" class="hidden" placeholder="Préciser la/les drogue(s) détectée(s)" oninput="updatePreview()">
+
+    <select id="alcoolStatut" onchange="toggleToxico()">
+      <option value="Négatif" selected>Alcool : Négatif</option>
+      <option value="Positif">Alcool : Positif</option>
+    </select>
+    <input id="alcoolDetail" class="hidden" placeholder="Préciser le taux / détails alcool" oninput="updatePreview()">
+
+    <textarea id="causeDeces" class="full" placeholder="IV. Cause du décès..." oninput="updatePreview()"></textarea>
+  </div>
+
+  <div class="form-section-title">Page 3 — Validation & Signature</div>
+  <div class="form-grid">
+    <input id="dateRapport" placeholder="Date du rapport (ex: 12/12/2026)" oninput="updatePreview()">
+    <input id="fonctionSignataire" placeholder="Fonction (ex: Médecin / Coroner)" oninput="updatePreview()">
+    <input id="nomSignataire" class="full" placeholder="Signataire (ex: Vesper)" oninput="updatePreview()">
+  </div>
+
+</div>
+
+<div class="button-group">
+  <button onclick="generateAll()">📄 Générer les 3 Pages (Téléchargements + Liens ImgBB)</button>
+</div>
+
+<!-- CHAMPS DES 3 LIENS HÉBERGÉS PERMANENTS -->
+<div class="urls-wrapper">
+  <div class="url-box">
+    <span>Page 1 :</span>
+    <input type="text" id="url_page1" placeholder="Lien permanent ImgBB Page 1..." readonly>
+    <button onclick="copyUrl('url_page1')">📋 Copier</button>
+  </div>
+  <div class="url-box">
+    <span>Page 2 :</span>
+    <input type="text" id="url_page2" placeholder="Lien permanent ImgBB Page 2..." readonly>
+    <button onclick="copyUrl('url_page2')">📋 Copier</button>
+  </div>
+  <div class="url-box">
+    <span>Page 3 :</span>
+    <input type="text" id="url_page3" placeholder="Lien permanent ImgBB Page 3..." readonly>
+    <button onclick="copyUrl('url_page3')">📋 Copier</button>
+  </div>
+</div>
+
+<!-- =========================================================
+PAGE 1 : IDENTIFICATION
+========================================================= -->
+<div class="page-indicator">— APERÇU PAGE 1 / 3 —</div>
+<div id="page1" class="doc-page">
+  <div class="header">
+    <img src="banniere.png" alt="Bannière Mount Zonah">
+  </div>
+
+  <div class="content-top">
+    <h1>RAPPORT D’AUTOPSIE</h1>
+
+    <!-- ENCART 1 : MEDECIN EN CHARGE -->
+    <div class="simple-box">
+      <ul>
+        <li><span class="bold">Nom du médecin en charge :</span> <span id="doc_medecinCharge"></span></li>
+        <li><span class="bold">Numéro de téléphone du médecin en charge :</span> <span id="doc_telMedecin"></span></li>
+      </ul>
+    </div>
+
+    <!-- ENCART 2 : DEMANDEUR -->
+    <div class="simple-box">
+      <ul>
+        <li><span class="bold">Nom du demandeur :</span> <span id="doc_nomDemandeur"></span></li>
+        <li><span class="bold">Statut du demandeur :</span> <span id="doc_statutDemandeur"></span></li>
+      </ul>
+    </div>
+
+    <!-- ENCART 3 : IDENTIFICATION DU DEFUNT -->
+    <div class="section-box">
+      <div class="section-header">IDENTIFICATION DU DÉFUNT</div>
+      <div class="section-body">
+        <ul class="defunt-list">
+          <li>Nom : <span id="doc_nomDefunt" class="bold"></span></li>
+          <li>Prénom : <span id="doc_prenomDefunt" class="bold"></span></li>
+          <li>Sexe : <span id="doc_sexeDefunt" class="bold"></span></li>
+          <li>Date de naissance : <span id="doc_dateNaissance" class="bold"></span></li>
+          <li>Date et heure du décès : <span id="doc_dateHeureDeces" class="bold"></span></li>
+          <li>Date et heure de l'autopsie : <span id="doc_dateHeureAutopsie" class="bold"></span></li>
+          <li>Médecin qui a prononcé le décès : <span id="doc_medecinDeces" class="bold"></span></li>
+          <li>Lieu du décès : <span id="doc_lieuDeces" class="bold"></span></li>
+        </ul>
+
+        <div class="gps-container">
+          <img id="doc_gpsImage" alt="Localisation GPS du décès">
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =========================================================
+PAGE 2 : SAISIE & EXAMEN DU CORPS
+========================================================= -->
+<div class="page-indicator">— APERÇU PAGE 2 / 3 —</div>
+<div id="page2" class="doc-page">
+  <div class="header">
+    <img src="banniere.png" alt="Bannière Mount Zonah">
+  </div>
+
+  <div class="content-top">
+
+    <!-- ENCART SAISIE -->
+    <div class="section-box">
+      <div class="section-header">SAISIE</div>
+      <div class="section-body">
+        <p class="saisie-subtitle">Objets saisis :</p>
+        <ol id="doc_objetsList" class="saisie-list"></ol>
+        <p id="doc_saisieMention" style="margin-left: 20px; margin-bottom: 2px;">Les objets ont été saisis par <span id="doc_nomSaisieMedecin" class="bold"></span> et transmis aux agents du LSPD.</p>
+      </div>
+    </div>
+
+    <!-- ENCART RAPPORT D'AUTOPSIE / EXAMEN DU CORPS -->
+    <div class="section-box" style="flex: 1; display: flex; flex-direction: column;">
+      <div class="section-header">RAPPORT D'AUTOPSIE / EXAMEN DU CORPS</div>
+      <div class="section-body" style="flex: 1;">
+
+        <div class="examen-item">
+          <div class="examen-title"><span class="roman">I.</span><span class="underline-label">Circonstances du décès :</span></div>
+          <p id="doc_circonstances" class="examen-text"></p>
+        </div>
+
+        <div class="examen-item">
+          <div class="examen-title"><span class="roman">II.</span><span class="underline-label">Constatation à l'examen du corps :</span></div>
+          <p id="doc_constatation" class="examen-text"></p>
+        </div>
+
+        <div class="examen-item">
+          <div class="examen-title"><span class="roman">III.</span><span class="underline-label">Analyses &amp; Prélèvements :</span></div>
+          <p id="doc_analyses" class="examen-text"></p>
+          <ul class="toxico-results">
+            <li><span class="bold">Dépistage drogues :</span> <span id="doc_drogueResult">Négatif</span></li>
+            <li><span class="bold">Alcoolémie :</span> <span id="doc_alcoolResult">Négatif</span></li>
+          </ul>
+        </div>
+
+        <div class="examen-item">
+          <div class="examen-title"><span class="roman">IV.</span><span class="underline-label">Cause du décès :</span></div>
+          <p id="doc_causeDeces" class="examen-text"></p>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- =========================================================
+PAGE 3 : CONCLUSION CENTRÉE & SIGNATURE (PIED DE PAGE INTACT)
+========================================================= -->
+<div class="page-indicator">— APERÇU PAGE 3 / 3 —</div>
+<div id="page3" class="doc-page">
+  <div class="header">
+    <img src="banniere.png" alt="Bannière Mount Zonah">
+  </div>
+
+  <div class="content">
+
+    <!-- MILIEU PAGE 3 CENTRÉ : CONCLUSION + ENCADRE LEGAL -->
+    <div class="page3-center">
+      <div class="section-box">
+        <div class="section-header">CONCLUSION</div>
+        <div class="section-body conclusion-text">
+          <p>La/Le Défunt(e) est décédé(e) le <span id="doc_conclusionDate" class="bold"></span></p>
+          <p>Le corps sera préservé à la morgue pendant 3 semaines pour les besoins de l’enquête et sera ensuite incinéré si personne ne sera venu le réclamer.</p>
+        </div>
+      </div>
+
+      <div class="footer">
+        <div class="footer-legal-box">
+          Ce document a été créé par le Conseil d'Administration n°01. Tout le contenu du document est considéré comme les lois et l’application de celle-ci.<br>
+          Cordialement, la Direction du LSHD, les Juridiques et Médicaux et les propres organes internes du LSHD avec les pouvoirs qui y sont conférés.
+        </div>
+      </div>
+    </div>
+
+    <!-- BAS DE PAGE INTACT -->
+    <div class="bas-de-page">
+      <hr>
+      <p>Ce certificat a été établi dans le but d'être utilisé et d'avoir une valeur légale au Centre Hospitalier en date du : <span id="doc_d2" class="bold"></span></p>
+
+      <div class="signature-block">
+        <div class="signataire">
+          <p>Fonction : <span id="doc_fonction" class="bold"></span></p>
+          <p>Signataire : <span id="doc_nom" class="bold"></span></p>
+        </div>
+
+        <div class="signature-box">
+          <img src="Logo coroner.png" class="logo-cachet" alt="Logo Coroner">
+          <div id="signatureText" class="signature-hand"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// CLÉ API IMGBB
+const IMGBB_API_KEY = "520f6d6d06cdaa3ddf69a971e003cc59";
+
+// Chargement de l'image GPS sur la Page 1
+function loadGpsImage(event) {
+  const file = event.target.files[0];
+  const imgElement = document.getElementById("doc_gpsImage");
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      imgElement.src = e.target.result;
+      imgElement.style.display = "block";
+    };
+    reader.readAsDataURL(file);
+  }
+}
+
+function clearGpsImage() {
+  document.getElementById("gpsImageInput").value = "";
+  const imgElement = document.getElementById("doc_gpsImage");
+  imgElement.src = "";
+  imgElement.style.display = "none";
+}
+
+// Gestion de l'option Saisie (Médecin vs Prise en charge directe LSPD)
+function toggleSaisie() {
+  const typeSaisie = document.getElementById("typeSaisie").value;
+  const inputMedecin = document.getElementById("nomSaisieMedecin");
+  if (typeSaisie === "police") {
+    inputMedecin.classList.add("hidden");
+  } else {
+    inputMedecin.classList.remove("hidden");
+  }
+  updatePreview();
+}
+
+// Gestion des menus déroulants Drogue / Alcool
+function toggleToxico() {
+  const drogueStatut = document.getElementById("drogueStatut").value;
+  const drogueDetail = document.getElementById("drogueDetail");
+  if (drogueStatut === "Positif") {
+    drogueDetail.classList.remove("hidden");
+  } else {
+    drogueDetail.classList.add("hidden");
+  }
+
+  const alcoolStatut = document.getElementById("alcoolStatut").value;
+  const alcoolDetail = document.getElementById("alcoolDetail");
+  if (alcoolStatut === "Positif") {
+    alcoolDetail.classList.remove("hidden");
+  } else {
+    alcoolDetail.classList.add("hidden");
+  }
+  updatePreview();
+}
+
+// Mise à jour en direct des 3 pages
+function updatePreview() {
+  // Page 1
+  document.getElementById("doc_medecinCharge").innerText = document.getElementById("medecinCharge").value;
+  document.getElementById("doc_telMedecin").innerText = document.getElementById("telMedecin").value;
+  document.getElementById("doc_nomDemandeur").innerText = document.getElementById("nomDemandeur").value;
+  document.getElementById("doc_statutDemandeur").innerText = document.getElementById("statutDemandeur").value;
+
+  document.getElementById("doc_nomDefunt").innerText = document.getElementById("nomDefunt").value;
+  document.getElementById("doc_prenomDefunt").innerText = document.getElementById("prenomDefunt").value;
+  document.getElementById("doc_sexeDefunt").innerText = document.getElementById("sexeDefunt").value;
+  document.getElementById("doc_dateNaissance").innerText = document.getElementById("dateNaissance").value;
+
+  const dateHeureDeces = document.getElementById("dateHeureDeces").value;
+  document.getElementById("doc_dateHeureDeces").innerText = dateHeureDeces;
+  document.getElementById("doc_dateHeureAutopsie").innerText = document.getElementById("dateHeureAutopsie").value;
+  document.getElementById("doc_medecinDeces").innerText = document.getElementById("medecinDeces").value;
+  document.getElementById("doc_lieuDeces").innerText = document.getElementById("lieuDeces").value;
+
+  // Page 2 - Liste numérotée des objets saisis
+  const rawObjets = document.getElementById("objetsSaisis").value;
+  const listContainer = document.getElementById("doc_objetsList");
+  listContainer.innerHTML = "";
+  rawObjets.split("\n").forEach(line => {
+    const cleanLine = line.replace(/^\d+[\.\)\-\s]+/, "").trim();
+    if (cleanLine) {
+      const li = document.createElement("li");
+      li.innerText = cleanLine;
+      listContainer.appendChild(li);
+    }
+  });
+
+  // Page 2 - Mention de transmission
+  const typeSaisie = document.getElementById("typeSaisie").value;
+  const saisieMention = document.getElementById("doc_saisieMention");
+  if (typeSaisie === "police") {
+    saisieMention.innerText = "Les objets ont été directement pris en charge par les agents du LSPD.";
+  } else {
+    const nomSaisie = document.getElementById("nomSaisieMedecin").value;
+    saisieMention.innerHTML = 'Les objets ont été saisis par <span class="bold">' + nomSaisie + '</span> et transmis aux agents du LSPD.';
+  }
+
+  // Page 2 - Examen du corps
+  document.getElementById("doc_circonstances").innerText = document.getElementById("circonstances").value;
+  document.getElementById("doc_constatation").innerText = document.getElementById("constatation").value;
+  document.getElementById("doc_analyses").innerText = document.getElementById("analyses").value;
+
+  const drogueStatut = document.getElementById("drogueStatut").value;
+  const drogueDetail = document.getElementById("drogueDetail").value.trim();
+  document.getElementById("doc_drogueResult").innerText =
+    (drogueStatut === "Positif" && drogueDetail) ? ("Positif (" + drogueDetail + ")") : drogueStatut;
+
+  const alcoolStatut = document.getElementById("alcoolStatut").value;
+  const alcoolDetail = document.getElementById("alcoolDetail").value.trim();
+  document.getElementById("doc_alcoolResult").innerText =
+    (alcoolStatut === "Positif" && alcoolDetail) ? ("Positif (" + alcoolDetail + ")") : alcoolStatut;
+
+  document.getElementById("doc_causeDeces").innerText = document.getElementById("causeDeces").value;
+
+  // Page 3 - Conclusion & Signature
+  document.getElementById("doc_conclusionDate").innerText = dateHeureDeces;
+  document.getElementById("doc_d2").innerText = document.getElementById("dateRapport").value;
+
+  const fonction = document.getElementById("fonctionSignataire").value;
+  const nom = document.getElementById("nomSignataire").value;
+  document.getElementById("doc_fonction").innerText = fonction || "";
+  document.getElementById("doc_nom").innerText = nom || "";
+  document.getElementById("signatureText").innerText = nom || "";
+}
+
+// Capture et envoi d'une page individuelle
+async function captureAndUpload(pageId, filename, urlInputId, downloadDelay) {
+  const urlField = document.getElementById(urlInputId);
+  urlField.value = "Génération et hébergement en cours...";
+
+  const canvas = await html2canvas(document.getElementById(pageId), {
+    scale: 3,
+    useCORS: true,
+    width: 794,
+    height: 1123
+  });
+
+  // 1. Téléchargement local PNG (légèrement décalé pour éviter le blocage navigateur)
+  setTimeout(() => {
+    const link = document.createElement("a");
+    link.download = filename;
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+  }, downloadDelay);
+
+  // 2. Upload vers ImgBB
+  const base64Image = canvas.toDataURL("image/png").split(',')[1];
+  const formData = new FormData();
+  formData.append("image", base64Image);
+
+  try {
+    const res = await fetch("https://api.imgbb.com/1/upload?key=" + IMGBB_API_KEY, {
+      method: "POST",
+      body: formData
+    });
+    const data = await res.json();
+    if (data.success) {
+      urlField.value = data.data.url;
+    } else {
+      urlField.value = "Erreur : Clé API ImgBB invalide";
+      console.error(data);
+    }
+  } catch (err) {
+    urlField.value = "Erreur de connexion ImgBB";
+    console.error(err);
+  }
+}
+
+// Génération complète des 3 pages
+function generateAll() {
+  updatePreview();
+
+  document.fonts.ready.then(() => {
+    setTimeout(async () => {
+      await captureAndUpload("page1", "rapport-autopsie-page1.png", "url_page1", 0);
+      await captureAndUpload("page2", "rapport-autopsie-page2.png", "url_page2", 400);
+      await captureAndUpload("page3", "rapport-autopsie-page3.png", "url_page3", 800);
+    }, 300);
+  });
+}
+
+function copyUrl(inputId) {
+  const urlInput = document.getElementById(inputId);
+  if (urlInput.value && !urlInput.value.startsWith("Erreur") && !urlInput.value.startsWith("Génération")) {
+    urlInput.select();
+    navigator.clipboard.writeText(urlInput.value);
+    alert("Lien ImgBB copié dans le presse-papier !");
+  }
+}
+</script>
+
+</body>
+</html>
